@@ -1,0 +1,76 @@
+---
+# Roll out the tag_deploy "Create Release" fix for stable tags.
+#
+# The tag_deploy_github-rpms.yml and tag_deploy_rubygem__github-rpms.yml
+# templates ran
+#
+#     [[ ${{ steps.tag-check.outputs.prerelease }} == yes ]]
+#
+# For a stable X.Y.Z tag the output is empty, so the step ran
+# `[[  == yes ]]`, a bash syntax error: no GitHub release was created and
+# the RPM build was never dispatched. Only prerelease tags got through.
+# rubygem-simp-cli 8.0.0 failed this way on 2026-12-03. The templates now
+# pass the value in as IS_PRERELEASE, as tag_deploy_rubygem.yml already
+# did, and quote it and the args array.
+#
+# merge_github_workflows, scoped to the two affected files. It merges only
+# files a repo already has, so each repo gets only its own workflow. The
+# merge is widened to rubygem (rubygem-simp-cli) and simp_unknown (the
+# packaging repos).
+#
+# Expected result: one PR in each of the 6 repos in the repolist, changing
+# only the Create Release step.
+#
+# No version bump: .github/ changes don't affect release artifacts.
+#
+# Run with
+#   bolt plan run puppetsync config=20261203-tag-deploy-stable-release repolist=20261203-tag-deploy-stable-release
+puppetsync::plan_config:
+  puppetsync:
+    permitted_project_types:
+      - rubygem
+      - simp_unknown
+    plans:
+      sync:
+        github_api_delay_seconds: 1
+        merge_github_workflows:
+          files:
+            - tag_deploy_github-rpms.yml
+            - tag_deploy_rubygem__github-rpms.yml
+          project_types:
+            - rubygem
+            - simp_unknown
+        stages:
+          - install_gems
+          - checkout_git_feature_branch_in_each_repo
+          - merge_github_workflows
+          - git_commit_changes
+          - ensure_github_fork
+          - ensure_git_remote
+          - git_push_to_remote
+          - ensure_github_pr
+
+      approve_github_prs:
+        stages:
+          - approve_github_pr_for_each_repo
+
+      merge_github_prs:
+        stages:
+          - merge_github_pr_for_each_repo
+
+  git:
+    feature_branch: puppetsync/20261203-tag-deploy-stable-release
+    commit_message: |
+      [puppetsync] tag_deploy: create the release for stable tags
+
+      Create Release tested the prerelease output unquoted. For a stable
+      X.Y.Z tag that output is empty, so the step ran `[[  == yes ]]`, a
+      bash syntax error: no GitHub release was created and the RPM build
+      was never dispatched.
+
+      The value is now passed in as IS_PRERELEASE and quoted, and so is
+      the args array given to `gh release create`.
+
+  github:
+    pr_user: silug  # This should be the account that *submitted* the PRs
+    approval_message: ':+1: :ghost:'

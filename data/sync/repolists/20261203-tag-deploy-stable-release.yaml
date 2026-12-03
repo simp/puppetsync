@@ -1,0 +1,22 @@
+---
+# Repolist for the 20261203-tag-deploy-stable-release session: the repos
+# whose tag_deploy workflow tests the prerelease output unquoted, so a
+# stable X.Y.Z tag fails "Create Release".
+#
+# - rubygem-simp-cli carries tag_deploy_rubygem__github-rpms.yml.
+# - The packaging repos below carry tag_deploy_github-rpms.yml.
+#
+# simp-adapter, simp-doc and simp-utils also carry
+# tag_deploy_github-rpms.yml, but an older copy that passes the value
+# through an env var and works; they are left out to keep this session to
+# the broken copies. No other repo carries a tag_deploy_github-*.yml or
+# tag_deploy_rubygem__github-*.yml.
+puppetsync::repos_source:
+  org: simp
+  include:
+    - rubygem-simp-cli
+    - pkg-r10k
+    - simp-environment-skeleton
+    - simp-gpgkeys
+    - simp-rsync-skeleton
+    - simp-selinux-policy
