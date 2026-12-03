@@ -164,7 +164,7 @@ jobs:
           args=(-F /tmp/.commit-msg.txt)
           [[ $IS_PRERELEASE == yes ]] && args+=(--prerelease)
 
-          gh release create ${args[@]} "$TARGET_TAG"
+          gh release create "${args[@]}" "$TARGET_TAG"
 
   deploy-rubygem:
     name: Deploy RubyGem Release
