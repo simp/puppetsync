@@ -17,9 +17,13 @@
 # packaging repos). Only repos that already have release_rpms.yml are
 # changed.
 #
-# Expected result: one PR in each repo that carries release_rpms.yml. Where
-# a repo's copy already matches the previous template, the PR changes only
-# the secret table in the header and the build step's inputs.
+# Expected result (checked 2026-12-03 against every non-archived simp repo):
+# 84 repos carry release_rpms.yml. The two held-out repos (haveged and
+# voxpupuli-selinux) have older copies and are excluded. Of the other 82,
+# 81 match the previous template exactly, so their PRs change only the
+# secret table in the header and the build step's inputs.
+# pupmod-simp-mockup still runs on ubuntu-24.04, so its PR also moves its
+# two jobs to ubuntu-26.04, as in the template.
 #
 # No version bump: .github/ changes don't affect release artifacts.
 #
