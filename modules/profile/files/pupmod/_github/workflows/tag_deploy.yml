@@ -11,14 +11,14 @@
 #
 # This pipeline uses the following GitHub Action Secrets:
 #
-#   GitHub Secret variable               Notes
-#   -------------------------------      ---------------------------------------
+#   GitHub Secret variable                   Notes
+#   ---------------------------------------  ---------------------------------------
 #   PUPPETFORGE_API_TOKEN
-#   SIMP_CORE_REF_FOR_BUILDING_RPMS      simp-core ref (tag) to use to build
-#                                        RPMs with `rake pkg:single`
-#   SIMP_DEV_GPG_SIGNING_KEY             GPG signing key's secret key
-#   SIMP_DEV_GPG_SIGNING_KEY_ID          User ID (name) of signing key
-#   SIMP_DEV_GPG_SIGNING_KEY_PASSPHRASE  Passphrase to use GPG signing key
+#   SIMP_CORE_REF_FOR_BUILDING_RPMS          simp-core ref (tag) to use to build
+#                                            RPMs with `rake pkg:single`
+#   SIMP_RELEASE_GPG_SIGNING_KEY             GPG signing key's secret key
+#   SIMP_RELEASE_GPG_SIGNING_KEY_ID          Fingerprint of signing key
+#   SIMP_RELEASE_GPG_SIGNING_KEY_PASSPHRASE  Passphrase to use GPG signing key
 #
 # ------------------------------------------------------------------------------
 #
