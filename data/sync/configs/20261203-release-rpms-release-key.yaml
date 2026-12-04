@@ -1,0 +1,80 @@
+---
+# Roll out release_rpms.yml signing with the SIMP 7 release key.
+#
+# The template now passes the SIMP_RELEASE_GPG_SIGNING_KEY* org secrets to
+# simp/github-action-build-and-sign-pkg-single-rpm instead of
+# SIMP_DEV_GPG_SIGNING_KEY*, signs with SHA-512, and names the attached
+# public key RPM-GPG-KEY-SIMP-7.pub.asc instead of
+# RPM-GPG-KEY-SIMP-UNSTABLE-2.pub.asc.
+#
+# Run this only after the action's v2 branch carries 2.5.0, which adds the
+# gpg_digest_algo and gpg_public_key_name inputs, and after simp-gpgkeys
+# ships RPM-GPG-KEY-SIMP-7.
+#
+# release_rpms.yml (merge_github_workflows, scoped to that one file): the
+# template is shared by every project type, so the merge is widened from
+# the pupmod default to rubygem (rubygem-simp-cli) and simp_unknown (the
+# packaging repos). Only repos that already have release_rpms.yml are
+# changed.
+#
+# Expected result (checked 2026-12-03 against every non-archived simp repo):
+# 84 repos carry release_rpms.yml. The two held-out repos (haveged and
+# voxpupuli-selinux) have older copies and are excluded. Of the other 82,
+# 81 match the previous template exactly, so their PRs change only the
+# secret table in the header and the build step's inputs.
+# pupmod-simp-mockup still runs on ubuntu-24.04; merge_gha_workflows keeps
+# its runs-on values (a Renovate-managed key), so its PR has the same diff
+# as the rest.
+#
+# No version bump: .github/ changes don't affect release artifacts.
+#
+# Run with
+#   bolt plan run puppetsync config=20261203-release-rpms-release-key repolist=20261203-release-rpms-release-key
+puppetsync::plan_config:
+  puppetsync:
+    permitted_project_types:
+      - pupmod
+      - pupmod_skeleton
+      - rubygem
+      - simp_unknown
+    plans:
+      sync:
+        github_api_delay_seconds: 1
+        merge_github_workflows:
+          files:
+            - release_rpms.yml
+          project_types:
+            - pupmod
+            - pupmod_skeleton
+            - rubygem
+            - simp_unknown
+        stages:
+          - install_gems
+          - checkout_git_feature_branch_in_each_repo
+          - merge_github_workflows
+          - git_commit_changes
+          - ensure_github_fork
+          - ensure_git_remote
+          - git_push_to_remote
+          - ensure_github_pr
+
+      approve_github_prs:
+        stages:
+          - approve_github_pr_for_each_repo
+
+      merge_github_prs:
+        stages:
+          - merge_github_pr_for_each_repo
+
+  git:
+    feature_branch: puppetsync/20261203-release-rpms-release-key
+    commit_message: |
+      [puppetsync] release_rpms: sign with the SIMP 7 release key
+
+      Sign RPMs with the SIMP_RELEASE_GPG_SIGNING_KEY* org secrets instead
+      of SIMP_DEV_GPG_SIGNING_KEY*, using SHA-512, and attach the public
+      key as RPM-GPG-KEY-SIMP-7.pub.asc.
+
+  github:
+    pr_user: silug  # This should be the account that *submitted* the PRs
+    approval_message: ':+1: :ghost:'
