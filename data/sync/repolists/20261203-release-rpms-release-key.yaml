@@ -1,0 +1,27 @@
+---
+# Repolist for the 20261203-release-rpms-release-key session: every repo
+# that carries release_rpms.yml.
+#
+# The github-org globs (see github-org.yaml for the selection rule) cover
+# the module repos and the rubygems; the packaging repos below aren't
+# matched by them. merge_github_workflows only updates workflow files a
+# repo already has, so repos without release_rpms.yml are left unchanged.
+puppetsync::repos_source:
+  org: simp
+  include:
+    - 'pupmod-*'
+    - 'puppet-*'
+    - 'rubygem-*'
+    # Packaging repos that carry release_rpms.yml
+    - pkg-r10k
+    - simp-adapter
+    - simp-doc
+    - simp-environment-skeleton
+    - simp-gpgkeys
+    - simp-rsync-skeleton
+    - simp-selinux-policy
+    - simp-utils
+  exclude:
+    # Held out of every session; see github-org.yaml
+    - pupmod-voxpupuli-selinux
+    - pupmod-simp-haveged
