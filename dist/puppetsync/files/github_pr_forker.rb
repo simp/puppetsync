@@ -10,11 +10,37 @@ class GitHubPRForker
   end
 
   # return user's (defaults to @client.login) fork of the upstream repo, or nil if there isn't one
+  #
+  # When the upstream repo is itself a fork (e.g. simp/pupmod-voxpupuli-selinux,
+  # a fork of voxpupuli/puppet-selinux), the user's fork may be a *sibling* in
+  # the same fork network (e.g. silug/puppet-selinux) rather than a direct fork
+  # of it. GitHub accepts PRs between any repos in one network, so that fork
+  # works just as well, and forking again would only create a redundant copy.
   def user_fork_of_repo(upstream_reponame, fork_user = @client.login)
     upstream_repo = @client.repo upstream_reponame
     forks = @client.forks(upstream_repo.full_name)
     forks = forks.select { |x| x[:owner][:login] == fork_user }
-    forks.empty? ? nil : forks.first
+    return forks.first unless forks.empty?
+
+    user_fork_in_network(upstream_repo, fork_user)
+  end
+
+  # return the user's fork that shares upstream_repo's fork network, found by
+  # name (the upstream's, then the network root's), or nil if there isn't one
+  def user_fork_in_network(upstream_repo, fork_user)
+    root = upstream_repo.fork ? upstream_repo.source : upstream_repo
+    return nil unless root
+
+    [upstream_repo.name, root.name].uniq.each do |name|
+      begin
+        candidate = @client.repo("#{fork_user}/#{name}")
+      rescue Octokit::NotFound
+        next
+      end
+      next unless candidate.fork && candidate.source
+      return candidate if candidate.source.full_name == root.full_name
+    end
+    nil
   end
 
   def ensure_fork(upstream_reponame, _opts = {})
@@ -31,8 +57,12 @@ class GitHubPRForker
   # return array of PRs that already exist for this change
   def existing_pr(upstream_reponame, target_branch, fork_user, fork_branch)
     repo_fork = user_fork_of_repo(upstream_reponame, fork_user)
+    # No fork means no PR from one (and nothing to compare heads against)
+    return nil unless repo_fork
+
     prs = @client.pull_requests(upstream_reponame).select do |pr|
       pr.user.login == fork_user && \
+        pr.head.repo && \
         pr.head.repo.full_name == repo_fork.full_name && \
         pr.head.ref == fork_branch && \
         pr.base.ref == target_branch
