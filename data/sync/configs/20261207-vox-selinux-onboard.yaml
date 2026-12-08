@@ -1,0 +1,74 @@
+---
+# Bring simp/pupmod-voxpupuli-selinux (Forge: simp-vox_selinux) under
+# puppetsync (simp/puppetsync#86).
+#
+# The fork keeps upstream's modulesync-managed Gemfile, Rakefile,
+# spec_helper.rb and lint configs, so puppetsync manages only its GitHub
+# Actions workflows: data/repos/pupmod-voxpupuli-selinux.yaml assigns it
+# role::pupmod_github_actions_only. apply_puppet_role lays down any
+# missing workflow, and merge_github_workflows refreshes the existing ones
+# from the templates, keeping Renovate-managed values. pr_tests.yml and
+# tag_deploy.yml come from the fork's *.simp-vox_selinux.yml templates;
+# release_rpms.yml is the shared baseline.
+#
+# The stages deliberately leave out merge_gemfile and the other stages
+# that edit module files (metadata.json, .fixtures.yml, data/): they pick
+# repos by project_type and would ignore the workflows-only role.
+#
+# Expected result: one PR, against simp-master, changing only
+# .github/workflows/pr_tests.yml, tag_deploy.yml and release_rpms.yml.
+#
+# No version bump: .github/ changes don't affect release artifacts.
+#
+# Run with
+#   bolt plan run puppetsync config=20261207-vox-selinux-onboard repolist=20261207-vox-selinux-onboard
+puppetsync::plan_config:
+  puppetsync:
+    permitted_project_types:
+      - pupmod
+    plans:
+      sync:
+        github_api_delay_seconds: 1
+        stages:
+          - install_gems
+          - checkout_git_feature_branch_in_each_repo
+          - apply_puppet_role
+          - merge_github_workflows
+          - git_commit_changes
+          - ensure_github_fork
+          - ensure_git_remote
+          - git_push_to_remote
+          - ensure_github_pr
+
+      approve_github_prs:
+        stages:
+          - approve_github_pr_for_each_repo
+
+      merge_github_prs:
+        stages:
+          - merge_github_pr_for_each_repo
+
+  git:
+    feature_branch: puppetsync/20261207-vox-selinux-onboard
+    commit_message: |
+      [puppetsync] Bring the GitHub Actions workflows up to the baseline
+
+      puppetsync now manages this fork's GitHub Actions workflows (and
+      only those; the modulesync-managed files are left alone).
+
+      - release_rpms.yml: build in the ghcr.io/simp/simp-el{8,9,10}-build
+        images from one dispatch, and sign with the SIMP 7 release key.
+        The old copy built in the retired simp_build_centos8 image, whose
+        Ruby 2.7 can't bundle current simp-core, which is why the
+        simp-6.0.0 and simp-6.1.0 RPM builds failed.
+      - tag_deploy.yml: dispatch one RPM build for every EL version,
+        attach the module tarball to the GitHub release, and fail on Forge
+        upload errors. Keeps this fork's simp-X.Y.Z tags, rake module:build
+        and inline tag-vs-metadata.json check.
+      - pr_tests.yml: add the 'All checks' aggregate job, make Ruby Style
+        blocking, and check REFERENCE.md with rake validate:strings. Keeps
+        rake module:build, OPENVOX_GEM_VERSION and no acceptance job.
+
+  github:
+    pr_user: silug  # This should be the account that *submitted* the PRs
+    approval_message: ':+1: :ghost:'

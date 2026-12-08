@@ -1,0 +1,22 @@
+---
+# simp/pupmod-voxpupuli-selinux (Forge: simp-vox_selinux) is SIMP's fork of
+# voxpupuli/puppet-selinux, released from its `simp-master` branch.  It keeps
+# upstream's modulesync-managed files (Gemfile, Rakefile, spec_helper.rb,
+# .rubocop.yml, .puppet-lint.rc, .gitignore, .pmtignore, ...) so upstream
+# releases merge cleanly; puppetsync manages only its GitHub Actions
+# workflows.  This also leaves out the pupmod project_type's
+# profile::obsoletes, which would delete .pmtignore.
+classes:
+  - 'role::pupmod_github_actions_only'
+
+# pr_tests.yml and tag_deploy.yml come from the fork-specific
+# *.simp-vox_selinux.yml templates (no simp-rake-helpers: `rake module:build`
+# and OPENVOX_GEM_VERSION).  create_release_tag.yml is left out: its reusable
+# workflow runs `rake pkg:*` tasks and pushes a bare `X.Y.Z` tag, while this
+# fork releases from `simp-X.Y.Z` tags.
+profile::github_actions::present_action_files:
+  - pr_tests.yml
+  - tag_deploy.yml
+  - release_rpms.yml
+  - validate_tokens.yml
+  - add_new_issue_to_triage_project.yml
