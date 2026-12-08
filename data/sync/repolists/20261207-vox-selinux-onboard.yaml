@@ -1,0 +1,18 @@
+---
+# Repolist for the 20261207-vox-selinux-onboard session: only
+# simp/pupmod-voxpupuli-selinux.
+#
+# Narrowed from the standard github-org.yaml because the session runs
+# apply_puppet_role, which lays down the full role baseline on every repo
+# it touches: against the whole org it would also open PRs for any other
+# repo whose files have drifted from the baseline, which is not what this
+# session is for. Later sessions use github-org.yaml and include this
+# repo like any other.
+#
+# The selection rule is the same as github-org.yaml's (see the header of
+# dist/puppetsync/tasks/list_github_repos.rb); the branch comes from the
+# repo's default branch, simp-master.
+puppetsync::repos_source:
+  org: simp
+  include:
+    - pupmod-voxpupuli-selinux
