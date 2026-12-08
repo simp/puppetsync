@@ -55,8 +55,8 @@ puppetsync::repos_config:
   https://github.com/simp/pupmod-simp-gnome:
     branch: master
 
-  https://github.com/simp/pupmod-simp-haveged:
-    branch: master
+  # ARCHIVED: https://github.com/simp/pupmod-simp-haveged:
+    # branch: master
 
   # ARCHIVED: https://github.com/simp/pupmod-simp-hirs_provisioner:
     # branch: master
